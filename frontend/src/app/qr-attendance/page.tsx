@@ -1,6 +1,7 @@
 "use client";
 
 import { Camera, CameraOff, CircleCheck, CircleX, RefreshCw, ScanLine } from "lucide-react";
+import { Html5Qrcode } from "html5-qrcode";
 import { useEffect, useRef, useState } from "react";
 import { Badge, Button, Card, PageHeading } from "@/components/UI";
 
@@ -80,8 +81,7 @@ export default function QrAttendancePage() {
   useEffect(() => {
     loadSummary();
     let active = true;
-    import("html5-qrcode").then(({ Html5Qrcode }) => {
-      Html5Qrcode.getCameras()
+    Html5Qrcode.getCameras()
         .then((devices) => {
           if (!active) return;
           const options = devices.map((device) => ({ id: device.id, label: device.label || `Camera ${device.id}` }));
@@ -92,9 +92,6 @@ export default function QrAttendancePage() {
         .catch(() => {
           if (active) setCameraError("Camera permission was denied or a camera is unavailable.");
         });
-    }).catch(() => {
-      if (active) setCameraError("Unable to initialize the QR scanner library.");
-    });
     return () => {
       active = false;
       if (cooldownRef.current) clearTimeout(cooldownRef.current);
@@ -110,7 +107,6 @@ export default function QrAttendancePage() {
       return;
     }
     try {
-      const { Html5Qrcode } = await import("html5-qrcode");
       await scannerRef.current?.clear();
       const scanner = new Html5Qrcode("qr-camera");
       scannerRef.current = scanner;
